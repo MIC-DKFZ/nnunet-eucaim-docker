@@ -45,3 +45,23 @@ index 4b73f4d..6ab42c3 100644
      seg_resized_itk.SetSpacing(dct['itk_spacing'])
      seg_resized_itk.SetOrigin(dct['itk_origin'])
      seg_resized_itk.SetDirection(dct['itk_direction'])
+diff --git a/nnunet/training/network_training/network_trainer.py b/nnunet/training/network_training/network_trainer.py
+index 10c3018..d51753c 100644
+--- a/nnunet/training/network_training/network_trainer.py
++++ b/nnunet/training/network_training/network_trainer.py
+@@ -235,9 +235,12 @@ class NetworkTrainer(object):
+             self.log_file = join(self.output_folder, "training_log_%d_%d_%d_%02.0d_%02.0d_%02.0d.txt" %
+                                  (timestamp.year, timestamp.month, timestamp.day, timestamp.hour, timestamp.minute,
+                                   timestamp.second))
+-            with open(self.log_file, 'w') as f:
+-                f.write("Starting... \n")
+-        successful = False
++            try:
++                with open(self.log_file, 'w') as f:
++                    f.write("Starting... \n")
++            except OSError:
++                self.log_file = False
++        successful = self.log_file is False
+         max_attempts = 5
+         ctr = 0
+         while not successful and ctr < max_attempts:

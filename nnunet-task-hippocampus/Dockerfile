@@ -3,24 +3,23 @@
 
 # Dockerfile for nnUNet task images
 # Author: Ashis Ravindran, DKFZ
-# Built on top of image nnunet:base-1.0.0
-FROM nnunet:base-1.0.0
+# Built on top of image nnunet:base-1.1.0
+FROM nnunet:base-1.1.0
 ARG MULTI_MODAL=False
 
 # Maintainer information
 LABEL maintainer="ashis.ravindran@dkfz-heidelberg.de"
-LABEL version="1.0.0"
+LABEL version="1.1.0"
 LABEL description="nnUNet model pretrained on MRI data targeting posterior and anterior parts of the hippocampus."
 LABEL image.source="https://github.com/MIC-DKFZ/nnunet-eucaim-docker"
 LABEL image.revision=""
-LABEL image.version="1.0.0"
+LABEL image.version="1.1.0"
 
 ENV TASK_NAME=Task004_Hippocampus
 ENV MULTI_MODAL=$MULTI_MODAL
-RUN nnUNet_download_pretrained_model $TASK_NAME \
-    && chown -R eucaim:eucaim $RESULTS_FOLDER
+RUN nnUNet_download_pretrained_model $TASK_NAME
 
-CMD ["/bin/bash", "/app/start_nnunet.sh" ]
+ENTRYPOINT ["/bin/bash", "/app/start_nnunet.sh"]
 HEALTHCHECK --interval=60s --timeout=10s --start-period=300s --retries=3 \
   CMD python /app/scripts/health_check.py || exit 1
 
