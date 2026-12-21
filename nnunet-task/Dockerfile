@@ -3,8 +3,8 @@
 
 # Dockerfile for nnUNet task images
 # Author: Ashis Ravindran, DKFZ
-# Built on top of image nnunet:base-1.0.0
-FROM nnunet:base-1.0.0
+# Built on top of image nnunet:base-1.1.0
+FROM nnunet:base-1.1.0
 ARG TASK_NAME
 ARG MULTI_MODAL=False
 
@@ -18,10 +18,9 @@ LABEL image.version="tag-or-version"
 
 ENV TASK_NAME=$TASK_NAME
 ENV MULTI_MODAL=$MULTI_MODAL
-RUN nnUNet_download_pretrained_model $TASK_NAME \
-    && chown -R eucaim:eucaim $RESULTS_FOLDER
+RUN nnUNet_download_pretrained_model $TASK_NAME
 
-CMD ["/bin/bash", "/app/start_nnunet.sh" ]
+ENTRYPOINT ["/bin/bash", "/app/start_nnunet.sh"]
 HEALTHCHECK --interval=60s --timeout=10s --start-period=300s --retries=3 \
   CMD python /app/scripts/health_check.py || exit 1
 

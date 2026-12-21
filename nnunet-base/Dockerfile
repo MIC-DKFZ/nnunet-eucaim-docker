@@ -8,11 +8,11 @@ FROM nvidia/cuda:11.8.0-runtime-ubuntu22.04
 
 # Maintainer information
 LABEL maintainer="ashis.ravindran@dkfz-heidelberg.de"
-LABEL version="1.0.0"
+LABEL version="1.1.0"
 LABEL description="nnU-Net is a machine learning based semantic segmentation method."
 LABEL image.source="https://github.com/MIC-DKFZ/nnunet-eucaim-docker"
 LABEL image.revision="commit-sha"
-LABEL image.version="1.0.0"
+LABEL image.version="1.1.0"
 ENV PYTHONUNBUFFERED=1
 
 # Set defaults for build arguments
@@ -25,7 +25,6 @@ RUN groupadd -g $USER_GID eucaim && \
 
 RUN apt-get update && apt-get install -y --no-install-recommends\
     git \
-    gosu \
     wget \
     python3 \
     python3-pip \
@@ -79,19 +78,16 @@ RUN git clone --branch nnunetv1 https://github.com/MIC-DKFZ/nnUNet.git ./nnunetv
 
 # Copy relevant files
 COPY start_nnunet.sh ./start_nnunet.sh
-COPY entrypoint.sh ./entrypoint.sh
 COPY nnunetv1.patch ./nnunetv1/nnunetv1.patch
 COPY scripts scripts
 
-RUN chown -R root:root /app && chmod 755 ./start_nnunet.sh ./entrypoint.sh
-RUN mkdir -p /sandbox
+RUN chown -R root:root /app && chmod 755 ./start_nnunet.sh
 
 # Install nnU-Net
 RUN cd nnunetv1 && git apply --ignore-space-change --ignore-whitespace nnunetv1.patch
 RUN pip3 install --no-cache-dir -e ./nnunetv1
 
-# No USER instruction: entrypoint.sh must start as root to remap the runtime
-# user and group, then drops privileges with gosu.
+USER eucaim
 WORKDIR /home/eucaim
 
 # Set env vars required by nnU-Net
@@ -100,8 +96,9 @@ ENV nnUNet_output="/home/eucaim/nnUNet_output"
 ENV RESULTS_FOLDER="/home/eucaim/nnUNet_results_folder"
 
 RUN mkdir -p $nnUNet_input $nnUNet_output $RESULTS_FOLDER \
-    && chown eucaim:eucaim $nnUNet_input $nnUNet_output
+    && chmod 755 /home/eucaim
 
-ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["/bin/bash", "/app/start_nnunet.sh"]
+ENV MPLCONFIGDIR=/tmp/matplotlib
+
+ENTRYPOINT ["/bin/bash", "/app/start_nnunet.sh"]
 
