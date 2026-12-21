@@ -74,7 +74,8 @@ RUN wget --no-check-certificate https://github.com/MITK/MITK/releases/download/v
     && rm -rf /app/mitk.tar.gz
 
 # Clone nnU-Net v1
-RUN git clone --branch nnunetv1 https://github.com/MIC-DKFZ/nnUNet.git ./nnunetv1
+RUN git clone --branch nnunetv1 https://github.com/MIC-DKFZ/nnUNet.git ./nnunetv1 \
+    && git -C nnunetv1 checkout --quiet db16c6cef5fdd5a180159184e46b58bcca670446
 
 # Copy relevant files
 COPY start_nnunet.sh ./start_nnunet.sh
